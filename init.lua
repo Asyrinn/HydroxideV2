@@ -5,8 +5,8 @@ if oh then
 end
 
 local web = true
-local user = "Upbolt" -- change if you're using a fork
-local branch = "revision"
+local user = "Asyrinn" -- change if you're using a fork
+local branch = "main"
 local importCache = {}
 
 local function hasMethods(methods)
@@ -185,7 +185,7 @@ end
 useMethods(globalMethods)
 
 local HttpService = game:GetService("HttpService")
-local releaseInfo = HttpService:JSONDecode(game:HttpGetAsync("https://api.github.com/repos/" .. user .. "/Hydroxide/releases"))[1]
+local releaseInfo = HttpService:JSONDecode(game:HttpGetAsync("https://api.github.com/repos/" .. user .. "/HydroxideV2/releases"))[1]
 
 if readFile and writeFile then
     local hasFolderFunctions = (isFolder and makeFolder) ~= nil
@@ -225,25 +225,31 @@ if readFile and writeFile then
                     local content
 
                     if (isFile and not isFile(file)) or not importCache[asset] then
-                        content = game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/Hydroxide/" .. branch .. '/' .. asset .. ".lua")
+                        content = game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/HydroxideV2/" .. branch .. '/' .. asset .. ".lua")
                         writeFile(file, content)
                     else
                         local ran, result = pcall(readFile, file)
 
                         if (not ran) or not importCache[asset] then
-                            content = game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/Hydroxide/" .. branch .. '/' .. asset .. ".lua")
+                            content = game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/HydroxideV2/" .. branch .. '/' .. asset .. ".lua")
                             writeFile(file, content)
                         else
                             content = result
                         end
                     end
 
-                    assets = { loadstring(content, asset .. '.lua')() }
+                    local func = loadstring(content, asset .. '.lua')
+                    if setfenv then setfenv(func, environment) end
+                    assets = { func() }
                 else
-                    assets = { loadstring(game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/Hydroxide/" .. branch .. '/' .. asset .. ".lua"), asset .. '.lua')() }
+                    local func = loadstring(game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/Hydroxide/" .. branch .. '/' .. asset .. ".lua"), asset .. '.lua')
+                    if setfenv then setfenv(func, environment) end
+                    assets = { func() }
                 end
             else
-                assets = { loadstring(readFile("hydroxide/" .. asset .. ".lua"), asset .. '.lua')() }
+                local func = loadstring(readFile("hydroxide/" .. asset .. ".lua"), asset .. '.lua')
+                if setfenv then setfenv(func, environment) end
+                assets = { func() }
             end
 
             importCache[asset] = assets
@@ -271,9 +277,13 @@ if readFile and writeFile then
                     content = result
                 end
 
-                assets = { loadstring(content, asset .. '.lua')() }
+                local func = loadstring(content, asset .. '.lua')
+                if setfenv then setfenv(func, environment) end
+                assets = { func() }
             else
-                assets = { loadstring(readFile("hydroxide/" .. asset .. ".lua"), asset .. '.lua')() }
+                local func = loadstring(readFile("hydroxide/" .. asset .. ".lua"), asset .. '.lua')
+                if setfenv then setfenv(func, environment) end
+                assets = { func() }
             end
 
             importCache[asset] = assets

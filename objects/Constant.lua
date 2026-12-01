@@ -1,5 +1,9 @@
 local Constant = {}
 
+-- Get required functions from environment
+local setConstant = setConstant or debug.setconstant or setconst
+local getConstant = getConstant or debug.getconstant or getconstant or getconst
+
 function Constant.new(closure, index, value)
     local constant = {}
 
