@@ -16,6 +16,7 @@ local requiredMethods = {
 }
 
 -- Ensure required functions are available
+local getMetatable = getMetatable or getrawmetatable or debug.getmetatable
 local getNamecallMethod = getNamecallMethod or getnamecallmethod or get_namecall_method
 local getCallingScript = getCallingScript or getcallingscript or get_calling_script
 local getInfo = getInfo or debug.getinfo or getinfo
@@ -57,12 +58,16 @@ local function connectEvent(callback)
 end
 
 local nmcTrampoline
-local hookMetaMethod = environment.oh.Methods.hookMetaMethod or hookmetamethod or (hookfunction and function(object, method, hook) 
-    return hookfunction(getMetatable(object)[method], hook) 
-end)
+local hookMetaMethod = hookmetamethod or hookMetaMethod
+if not hookMetaMethod and hookfunction then
+    hookMetaMethod = function(object, method, hook) 
+        local mt = getMetatable(object) or getrawmetatable(object) or debug.getmetatable(object)
+        return hookfunction(mt[method], hook)
+    end
+end
 
 if not hookMetaMethod then
-    error("hookMetaMethod is not available")
+    error("hookMetaMethod is not available - required function is missing from exploit environment")
 end
 
 nmcTrampoline = hookMetaMethod(game, "__namecall", function(...)
