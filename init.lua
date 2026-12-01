@@ -184,6 +184,16 @@ end
 
 useMethods(globalMethods)
 
+-- Make sure critical functions are available globally for loaded modules
+_G.hookmetamethod = hookmetamethod or hookMetaMethod or globalMethods.hookMetaMethod
+_G.getnamecallmethod = getnamecallmethod or getNamecallMethod or globalMethods.getNamecallMethod
+_G.getcallingscript = getcallingscript or getCallingScript or globalMethods.getCallingScript
+_G.newcclosure = newcclosure or newCClosure or globalMethods.newCClosure
+_G.hookfunction = hookfunction or hookFunction or globalMethods.hookFunction
+_G.getrawmetatable = getrawmetatable or getMetatable or globalMethods.getMetatable
+_G.setconstant = setconstant or setConstant or globalMethods.setConstant
+_G.getconstant = getconstant or getConstant or globalMethods.getConstant
+
 local HttpService = game:GetService("HttpService")
 local releaseInfo = HttpService:JSONDecode(game:HttpGetAsync("https://api.github.com/repos/" .. user .. "/HydroxideV2/releases"))[1]
 
@@ -242,7 +252,7 @@ if readFile and writeFile then
                     if setfenv then setfenv(func, environment) end
                     assets = { func() }
                 else
-                    local func = loadstring(game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/Hydroxide/" .. branch .. '/' .. asset .. ".lua"), asset .. '.lua')
+                    local func = loadstring(game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/HydroxideV2/" .. branch .. '/' .. asset .. ".lua"), asset .. '.lua')
                     if setfenv then setfenv(func, environment) end
                     assets = { func() }
                 end
@@ -271,7 +281,7 @@ if readFile and writeFile then
                 local content
 
                 if not ran then
-                    content = game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/Hydroxide/" .. branch .. '/' .. asset .. ".lua")
+                    content = game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/HydroxideV2/" .. branch .. '/' .. asset .. ".lua")
                     writeFile(file, content)
                 else
                     content = result
