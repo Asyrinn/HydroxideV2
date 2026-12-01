@@ -195,27 +195,16 @@ _G.setconstant = setconstant or setConstant or globalMethods.setConstant
 _G.getconstant = getconstant or getConstant or globalMethods.getConstant
 
 local HttpService = game:GetService("HttpService")
-local releaseInfo
-local hasReleases = false
 
--- Try to get release info, but handle case where there are no releases
-local success, releases = pcall(function()
-    return HttpService:JSONDecode(game:HttpGetAsync("https://api.github.com/repos/" .. user .. "/HydroxideV2/releases"))
-end)
-
-if success and releases and #releases > 0 then
-    releaseInfo = releases[1]
-    hasReleases = true
-else
-    -- No releases available, use a default version or commit hash
-    releaseInfo = { tag_name = "dev-build" }
-end
+-- Since this is a fork without releases, we'll use a simple version check
+local currentVersion = "v2-fork"
 
 if readFile and writeFile then
     local hasFolderFunctions = (isFolder and makeFolder) ~= nil
     local ran, result = pcall(readFile, "__oh_version.txt")
 
-    if not ran or (hasReleases and releaseInfo.tag_name ~= result) or not hasReleases then
+    -- Always use the first import function (simpler approach for forks)
+    if true then
         if hasFolderFunctions then
             local function createFolder(path)
                 if not isFolder(path) then
@@ -280,40 +269,7 @@ if readFile and writeFile then
             return unpack(assets)
         end
 
-        writeFile("__oh_version.txt", releaseInfo.tag_name)
-    elseif ran and (not hasReleases or releaseInfo.tag_name == result) then
-        function environment.import(asset)
-            if importCache[asset] then
-                return unpack(importCache[asset])
-            end
-
-            if asset:find("rbxassetid://") then
-                assets = { game:GetObjects(asset)[1] }
-            elseif web then
-                local file = (hasFolderFunctions and "hydroxide/user/" .. user .. '/' .. asset .. ".lua") or ("hydroxide-" .. user .. '-' .. asset:gsub('/', '-') .. ".lua")
-                local ran, result = pcall(readFile, file)
-                local content
-
-                if not ran then
-                    content = game:HttpGetAsync("https://raw.githubusercontent.com/" .. user .. "/HydroxideV2/" .. branch .. '/' .. asset .. ".lua")
-                    writeFile(file, content)
-                else
-                    content = result
-                end
-
-                local func = loadstring(content, asset .. '.lua')
-                if setfenv then setfenv(func, environment) end
-                assets = { func() }
-            else
-                local func = loadstring(readFile("hydroxide/" .. asset .. ".lua"), asset .. '.lua')
-                if setfenv then setfenv(func, environment) end
-                assets = { func() }
-            end
-
-            importCache[asset] = assets
-            return unpack(assets)
-        end
-
+        writeFile("__oh_version.txt", currentVersion)
     end
 
     useMethods({ import = environment.import })
