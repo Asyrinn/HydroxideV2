@@ -195,13 +195,27 @@ _G.setconstant = setconstant or setConstant or globalMethods.setConstant
 _G.getconstant = getconstant or getConstant or globalMethods.getConstant
 
 local HttpService = game:GetService("HttpService")
-local releaseInfo = HttpService:JSONDecode(game:HttpGetAsync("https://api.github.com/repos/" .. user .. "/HydroxideV2/releases"))[1]
+local releaseInfo
+local hasReleases = false
+
+-- Try to get release info, but handle case where there are no releases
+local success, releases = pcall(function()
+    return HttpService:JSONDecode(game:HttpGetAsync("https://api.github.com/repos/" .. user .. "/HydroxideV2/releases"))
+end)
+
+if success and releases and #releases > 0 then
+    releaseInfo = releases[1]
+    hasReleases = true
+else
+    -- No releases available, use a default version or commit hash
+    releaseInfo = { tag_name = "dev-build" }
+end
 
 if readFile and writeFile then
     local hasFolderFunctions = (isFolder and makeFolder) ~= nil
     local ran, result = pcall(readFile, "__oh_version.txt")
 
-    if not ran or releaseInfo.tag_name ~= result then
+    if not ran or (hasReleases and releaseInfo.tag_name ~= result) or not hasReleases then
         if hasFolderFunctions then
             local function createFolder(path)
                 if not isFolder(path) then
@@ -267,7 +281,7 @@ if readFile and writeFile then
         end
 
         writeFile("__oh_version.txt", releaseInfo.tag_name)
-    elseif ran and releaseInfo.tag_name == result then
+    elseif ran and (not hasReleases or releaseInfo.tag_name == result) then
         function environment.import(asset)
             if importCache[asset] then
                 return unpack(importCache[asset])
